@@ -1,100 +1,104 @@
 <p align="center"><img src="assets/hop.png" width="112" alt=""></p>
 <h1 align="center">Hop</h1>
 
-<p align="center">Barre de recherche native pour Windows 11 : <code>Alt+Espace</code>, quelques lettres, <code>Entrée</code>.</p>
+<p align="center">A native search bar for Windows 11: <code>Alt+Space</code>, a few letters, <code>Enter</code>.</p>
 
 <p align="center">
-  <a href="https://github.com/Masafir/Hop/releases/download/v1.1.0/Hop-1.1.0-Setup.exe"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Hop%201.1.0-2D68DC?style=for-the-badge&logo=windows11" alt="Télécharger Hop"></a>
+  <a href="https://github.com/Masafir/Hop/releases/download/v1.1.0/Hop-1.1.0-Setup.exe"><img src="https://img.shields.io/badge/Download-Hop%201.1.0-2D68DC?style=for-the-badge&logo=windows11" alt="Download Hop"></a>
 </p>
 
-<p align="center"><img src="assets/captures/recherche.jpg" width="820" alt="« gestionaire » tapé avec une faute : les bons résultats sortent quand même"></p>
+<p align="center"><img src="assets/captures/recherche.jpg" width="820" alt="“gestionaire” typed with a typo: the right results still come up"></p>
 
-L'installateur ne demande pas les droits administrateur. Il n'est pas signé : Windows peut afficher un
-avertissement SmartScreen. Nouveautés : [CHANGELOG.md](CHANGELOG.md).
+The installer does not ask for administrator rights. It is not signed, so Windows may show a SmartScreen
+warning. What's new: [CHANGELOG.md](CHANGELOG.md) (in French).
 
-C++20, Win32, Direct2D/DirectWrite. Pas de .NET, pas d'Electron, pas d'accès réseau
-(sauf si tu choisis « Chercher sur le web », qui ouvre ton navigateur).
+**Hop's interface is in French for now**, and so are the names of its built-in commands and Windows settings:
+type `corbeille` for the Recycle Bin, for example.
 
-## En images
+C++20, Win32, Direct2D/DirectWrite. No .NET, no Electron, no network access
+(unless you pick “Chercher sur le web”, search the web, which opens your browser).
 
-Le verre n'a pas de couleur à lui : il prend celles du fond, et passe en clair ou en sombre tout seul.
+## Screenshots
+
+The glass has no color of its own: it takes on whatever is behind it, and switches between light and dark by itself.
 
 | | |
 |---|---|
-| ![Boutons dossier et administrateur](assets/captures/emplacement.jpg)<br>**Ouvrir l'emplacement ou exécuter en administrateur** | ![Calcul](assets/captures/calcul.jpg)<br>**Calculer, `Entrée` copie le résultat** |
-| ![Paramètres Windows](assets/captures/parametres.jpg)<br>**Aller droit au bon paramètre Windows** | ![Favoris](assets/captures/clair.jpg)<br>**Tes favoris dès l'ouverture, ici en verre clair** |
+| ![Folder and administrator buttons](assets/captures/emplacement.jpg)<br>**Open the file location or run as administrator** | ![Calculation](assets/captures/calcul.jpg)<br>**Do the math, `Enter` copies the result** |
+| ![Windows settings](assets/captures/parametres.jpg)<br>**Jump straight to the right Windows setting** | ![Favorites](assets/captures/clair.jpg)<br>**Your favorites as soon as it opens, here in light glass** |
 
-## Ce qu'elle trouve
+## What it finds
 
-- **Applications** du menu Démarrer et du Microsoft Store
-- **Programmes de tout le PC** : les `.exe` de tous les disques fixes, versions portables comprises
-- **Jeux** Steam et Epic installés, plus ceux reconnus par leurs raccourcis (Ubisoft, Riot, EA, GOG, dossiers `Games`)
-- **Commandes** : corbeille, vider la corbeille, veille, éteindre, redémarrer, verrouiller, dossiers courants
-- **Paramètres Windows** : son, affichage, Bluetooth, mises à jour…
-- **Bureau** : fichiers, et raccourcis rangés dans ses sous-dossiers
-- **Calculs** : `12*3,5`, `2^10` ; `Entrée` copie le résultat
+- **Apps** from the Start menu and the Microsoft Store
+- **Programs anywhere on the PC**: the `.exe` files on every fixed drive, portable versions included
+- **Games** installed through Steam and Epic, plus those recognized by their shortcuts (Ubisoft, Riot, EA, GOG, `Games` folders)
+- **Commands**: Recycle Bin, empty the Recycle Bin, sleep, shut down, restart, lock, common folders
+- **Windows settings**: sound, display, Bluetooth, updates…
+- **Desktop**: files, and shortcuts tidied away in its subfolders
+- **Math**: `12*3,5`, `2^10`; `Enter` copies the result
 
-Les accents sont facultatifs, les petites fautes tolérées (`corbeile`), les initiales comprises
-(`vscode` pour Visual Studio Code). Ce que tu lances souvent remonte. `jeux` liste tous les jeux,
-les derniers joués en premier.
+Accents are optional, small typos are tolerated (`corbeile`), and initials work
+(`vscode` for Visual Studio Code). What you launch often moves up. `jeux` (games) lists every game,
+most recently played first.
 
-## Touches
+## Keys
 
-| Touche | Effet |
+| Key | Effect |
 |---|---|
-| `Alt+Espace` | ouvrir / fermer (`Ctrl+Maj+Espace` si déjà pris) |
-| `↑` `↓` `Tab` molette | choisir |
-| `Entrée` ou clic | lancer |
-| `Ctrl+Entrée` ou bouton dossier | ouvrir l'emplacement dans l'Explorateur |
-| `Ctrl+Maj+Entrée` ou bouton bouclier | exécuter en administrateur (`.exe`, `.bat`, `.cmd`) |
-| `Ctrl+D` ou étoile | ajouter aux favoris, ou retirer |
-| `Ctrl+,` ou roue dentée | ouvrir les réglages |
-| `Échap` | fermer |
+| `Alt+Space` | open / close (`Ctrl+Shift+Space` if already taken) |
+| `↑` `↓` `Tab` mouse wheel | select |
+| `Enter` or click | launch |
+| `Ctrl+Enter` or folder button | open the location in File Explorer |
+| `Ctrl+Shift+Enter` or shield button | run as administrator (`.exe`, `.bat`, `.cmd`) |
+| `Ctrl+D` or star | add to favorites, or remove |
+| `Ctrl+,` or gear | open the settings |
+| `Esc` | close |
 
-Le raccourci est ignoré pendant un jeu en plein écran exclusif.
+The shortcut is ignored while a game is running in exclusive full screen.
 
-Clic droit sur l'icône près de l'horloge : ouvrir, réglages, actualiser, lancer avec Windows, quitter.
+Right-click the icon near the clock to open Hop, open the settings, refresh the index, start with Windows, or quit.
 
-## Réglages
+## Settings
 
-Une fenêtre à part, ouverte par la roue dentée de la barre ou `Ctrl+,` :
+A separate window, opened with the gear in the bar or `Ctrl+,`:
 
-- **Favoris** : programme, fichier, dossier, adresse ou appli déjà trouvée, dans l'ordre voulu. Ils s'affichent dès
-  l'ouverture de la barre. Hop n'en contient aucun au départ.
-- **Disques** : ceux à parcourir, et les dossiers à ignorer
-- **Général** : lancer avec Windows, effacer l'historique
+- **Favoris** (favorites): a program, file, folder, web address or app Hop already finds, in the order you want.
+  They show up as soon as the bar opens. Hop starts with none.
+- **Disques** (drives): which ones to scan, and which folders to ignore
+- **Général**: start with Windows, clear the history
 
-<p align="center"><img src="assets/captures/reglages.jpg" width="720" alt="La fenêtre de réglages, page Favoris"></p>
+<p align="center"><img src="assets/captures/reglages.jpg" width="720" alt="The settings window, Favorites page"></p>
 
-## Parcours des disques
+## Drive scan
 
-À chaque démarrage, Hop parcourt les disques fixes en tâche de fond, à priorité minimale. La barre
-affiche l'avancement et reste utilisable ; la liste du démarrage précédent sert en attendant. Les dossiers
-système et techniques (Windows, `node_modules`, fichiers temporaires…) sont ignorés, tout comme les clés USB et les lecteurs réseau. « Actualiser l'index » relance le parcours.
+Each time it starts, Hop scans the fixed drives in the background, at the lowest priority. The bar shows
+the progress and stays usable; the list from the previous start is used in the meantime. System and technical
+folders (Windows, `node_modules`, temporary files…) are skipped, as are USB sticks and network drives.
+“Actualiser l'index” (refresh the index) runs the scan again.
 
-## Données
+## Data
 
-Dans `%LOCALAPPDATA%\Hop`, rien ne quitte le PC :
+Stored in `%LOCALAPPDATA%\Hop`. Nothing leaves the PC:
 
-- `usage.tsv` : historique des lancements et des recherches qui y ont mené (« Effacer l'historique » le supprime)
-- `raccourcis.txt` : tes favoris, un par ligne (`nom = cible`)
-- `reglages.txt` : disques et dossiers ignorés
-- `programmes.txt` : liste des programmes trouvés sur les disques
+- `usage.tsv`: history of launches and the searches that led to them (“Effacer l'historique”, clear history, deletes it)
+- `raccourcis.txt`: your favorites, one per line (`name = target`)
+- `reglages.txt`: ignored drives and folders
+- `programmes.txt`: list of the programs found on the drives
 
-Pour accorder le verre au fond, Hop relève à l'ouverture la couleur moyenne de l'écran sous la barre (16 × 12 cases,
-en mémoire seulement, jamais enregistrées).
+To match the glass to the background, Hop samples the average screen color under the bar when it opens (16 × 12 cells,
+kept in memory only, never saved).
 
-## Compiler
+## Build
 
 ```powershell
 .\build.ps1
 ```
 
-Résultat : `dist\Hop.exe`. Installateur et zip portable : `.\packaging\build-release.ps1` (Inno Setup 6).
-Tests du moteur : `build\Release\HopTests.exe`. Recherche sans fenêtre : `dist\Hop.exe --query corbeille | Out-String`.
+Output: `dist\Hop.exe`. Installer and portable zip: `.\packaging\build-release.ps1` (Inno Setup 6).
+Engine tests: `build\Release\HopTests.exe`. Search without a window: `dist\Hop.exe --query corbeille | Out-String`.
 
-| Dossier | Rôle |
+| Folder | Role |
 |---|---|
-| `src/core` | inventaire, recherche, parcours des disques, favoris, historique ; sans interface |
-| `src/ui` | barre, fenêtre de réglages, icône de notification, travaux en arrière-plan |
-| `tests` | tests du moteur sur un inventaire fictif |
+| `src/core` | catalog, search, drive scan, favorites, history; no interface |
+| `src/ui` | bar, settings window, notification icon, background work |
+| `tests` | engine tests on a made-up catalog |
