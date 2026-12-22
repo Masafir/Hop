@@ -1,0 +1,33 @@
+# Journal des versions
+
+## 1.0.0 — 22 décembre 2026
+
+Première version stable.
+
+### Recherche
+- Applications du menu Démarrer et du Microsoft Store, réglages Windows, commandes, fichiers du Bureau
+- Programmes de tous les disques fixes, versions portables comprises, avec l'avancement affiché dans la barre
+- Jeux Steam et Epic, et jeux reconnus par leurs raccourcis (Ubisoft, Riot, EA, GOG, Xbox) ; `jeux` les liste
+- Accents facultatifs, fautes de frappe tolérées, initiales (`vscode`), calculs
+- L'ordre s'adapte à ce qui est lancé le plus souvent
+- Raccourcis personnels, créés et pointés par l'utilisateur
+
+### Interface
+- Verre neutre qui prend les couleurs de ce qu'il y a derrière, clair ou sombre selon le fond ; fond uni, au thème
+  de Windows, si les effets de transparence sont désactivés ou en contraste élevé
+- Disque et chemin sous chaque résultat, coupés au milieu quand ils sont trop longs
+- Boutons sur chaque résultat pour ouvrir son emplacement (`Ctrl+Entrée`) ou l'exécuter en administrateur
+  (`Ctrl+Maj+Entrée`)
+- La ligne choisie ne bouge plus quand de nouveaux résultats arrivent pendant l'analyse
+- « Effacer l'historique » dans le menu de l'icône
+
+### Sécurité et vie privée
+- Aucun accès réseau : seule la recherche web, sur demande, ouvre le navigateur
+- Programmes Windows lancés par leur chemin complet, DLL liées cherchées dans System32 seulement
+- Identifiants Steam et Epic vérifiés avant d'être placés dans une adresse
+- Protections du compilateur : Control Flow Guard, pile matérielle (CET), contrôles `/sdl`
+- Confirmation avant d'éteindre, de redémarrer, de fermer la session ou de vider la corbeille
+
+### Performances
+- Rendu logiciel : la barre n'occupe pas la mémoire de la carte graphique
+- Analyse des disques à priorité minimale ; la liste précédente sert en attendant
