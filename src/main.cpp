@@ -44,15 +44,16 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int) {
     if (argc > 1 && !wcscmp(argv[1], L"--query"))
         return Query(argc, argv);
     bool background = argc > 1 && !wcscmp(argv[1], L"--background");
+    bool settings = argc > 1 && !wcscmp(argv[1], L"--settings");
     CreateMutexW(nullptr, TRUE, L"HopSingleInstance");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         if (HWND other = FindWindowW(hop::ui::kClass, nullptr); other && !background) {
             DWORD pid;
             GetWindowThreadProcessId(other, &pid);
             AllowSetForegroundWindow(pid);
-            PostMessageW(other, WM_APP + 3, 0, 0);
+            PostMessageW(other, settings ? hop::ui::kSettings : hop::ui::kShow, 0, 0);
         }
         return 0;
     }
-    return hop::ui::Run(!background);
+    return hop::ui::Run(!background && !settings, settings);
 }

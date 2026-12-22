@@ -33,8 +33,8 @@ bool SkipProgram(const std::wstring& name) {
 }
 
 // Avancement : chaque dossier vaut une part, partagée à égalité entre ses sous-dossiers.
-void Walk(const std::wstring& root, const std::wstring& windows, std::vector<std::wstring>& out,
-          const std::function<void(double)>& progress) {
+bool Walk(const std::wstring& root, const std::wstring& windows, const Options& options,
+          std::vector<std::wstring>& out, const std::function<bool(double)>& progress) {
     std::vector<std::pair<std::wstring, double>> stack{{root, 1.0}};
     double done = 0;
     while (!stack.empty()) {
@@ -54,7 +54,8 @@ void Walk(const std::wstring& root, const std::wstring& windows, std::vector<std
                 continue;
             std::wstring name = Lower(f.cFileName);
             if (f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-                if (!SkipFolder(name) && (dir.size() > 3 || Lower(dir) + name != windows))
+                if (!SkipFolder(name) && (dir.size() > 3 || Lower(dir) + name != windows) &&
+                    (options.folders.empty() || !options.Skips(dir + name + L"\\")))
                     stack.push_back({dir + f.cFileName + L"\\", 0});
             } else if (name.ends_with(L".exe") && !SkipProgram(name))
                 out.push_back(dir + f.cFileName);
@@ -65,8 +66,10 @@ void Walk(const std::wstring& root, const std::wstring& windows, std::vector<std
                 stack[k].second = share / children;
         else
             done += share;
-        progress(done);
+        if (!progress(done))
+            return false;
     }
+    return true;
 }
 
 bool Save(const std::vector<std::wstring>& paths) {
@@ -80,23 +83,23 @@ bool Save(const std::vector<std::wstring>& paths) {
 
 std::vector<std::wstring> LoadPrograms() {
     std::string text = ReadFile(CacheFile());
+    Options options = LoadOptions();
     std::vector<std::wstring> out;
     for (size_t i = 0; i < text.size();) {
         size_t end = std::min(text.find('\n', i), text.size());
         auto path = Widen(std::string_view(text).substr(i, end - i));
-        if (IsLocalPath(path))
+        if (IsLocalPath(path) && !options.Skips(path))
             out.push_back(std::move(path));
         i = end + 1;
     }
     return out;
 }
 
-void ScanPrograms(const std::function<void(const ScanStep&)>& step) {
+void ScanPrograms(const std::function<bool(const ScanStep&)>& step) {
+    Options options = LoadOptions();
     std::wstring windir = Lower(KnownFolder(FOLDERID_Windows).wstring());
-    std::vector<std::wstring> drives;
-    for (wchar_t c = L'A'; c <= L'Z'; ++c)
-        if (std::wstring root{c, L':', L'\\'}; GetDriveTypeW(root.c_str()) == DRIVE_FIXED)
-            drives.push_back(root);
+    auto drives = FixedDrives();
+    std::erase_if(drives, [&](auto& d) { return options.Skips(d); });
     // Le disque de Windows d'abord : c'est le plus utile, et souvent le plus rapide.
     std::stable_partition(drives.begin(), drives.end(),
                           [&](auto& d) { return Lower(d.substr(0, 1)) == windir.substr(0, 1); });
@@ -115,19 +118,20 @@ void ScanPrograms(const std::function<void(const ScanStep&)>& step) {
         };
         ULONGLONG shown = 0, saved = GetTickCount64();
         size_t savedCount = found.size();
-        Walk(drives[i], windir, found, [&](double part) {
+        bool finished = Walk(drives[i], windir, options, found, [&](double part) {
             ULONGLONG now = GetTickCount64();
             if (now - shown < 150)
-                return;
+                return true;
             shown = now;
             bool write = now - saved > 5000 && found.size() > savedCount;
             if (write) {
                 saved = now, savedCount = found.size();
                 write = save(i);
             }
-            step({(i + part) / drives.size(), drives[i][0], write});
+            return step({(i + part) / drives.size(), drives[i][0], write});
         });
-        step({(i + 1.0) / drives.size(), drives[i][0], save(i + 1)});
+        if (!finished || !step({(i + 1.0) / drives.size(), drives[i][0], save(i + 1)}))
+            return;
     }
 }
 

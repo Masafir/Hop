@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.24)
-project(Hop VERSION 1.0.0 LANGUAGES CXX RC)
+project(Hop VERSION 1.1.0 LANGUAGES CXX RC)
 if(NOT WIN32 OR NOT MSVC)
   message(FATAL_ERROR "Windows et MSVC sont requis")
 endif()
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 configure_file(src/resources/hop.rc.in generated/hop.rc @ONLY)
-set(CORE src/core/util.cpp src/core/search.cpp src/core/catalog.cpp src/core/usage.cpp src/core/scan.cpp)
+set(CORE src/core/util.cpp src/core/search.cpp src/core/catalog.cpp src/core/usage.cpp src/core/scan.cpp src/core/settings.cpp)
 add_executable(Hop WIN32
   src/main.cpp
   ${CORE}
@@ -13,6 +13,7 @@ add_executable(Hop WIN32
   src/ui/render.cpp
   src/ui/tray.cpp
   src/ui/workers.cpp
+  src/ui/settings_window.cpp
   "${CMAKE_CURRENT_BINARY_DIR}/generated/hop.rc"
   app.manifest
 )

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <thread>
+#include <utility>
 
 #include "ui/app.h"
 
@@ -100,21 +101,46 @@ void Copy(const std::wstring& text) {
     CloseClipboard();
 }
 
-void Activate(How how) {
+// Ajoute ou retire le favori choisi ; la barre reste ouverte.
+void Pin() {
+    if (app->selected >= static_cast<int>(app->results.size()))
+        return;
+    auto& e = app->results[app->selected];
+    if (e.kind == Kind::Calc || e.kind == Kind::Web)
+        return;
+    e.favorite = ToggleFavorite(e);
+    Redraw();
+    Reindex();
+}
+
+void Activate(Act how) {
+    if (how == Act::Settings) {
+        Hide();
+        OpenSettings();
+        return;
+    }
+    if (how == Act::Pin) {
+        Pin();
+        return;
+    }
     if (app->selected >= static_cast<int>(app->results.size()))
         return;
     Entry e = app->results[app->selected];
-    if ((how == How::Reveal && PathOf(e).empty()) || (how == How::Admin && !CanElevate(e)))
+    if ((how == Act::Reveal && PathOf(e).empty()) || (how == Act::Admin && !CanElevate(e)))
         return;  // sans objet pour cet élément : la barre reste ouverte
     if (e.kind == Kind::Calc)
         Copy(e.target);
-    else {
-        if (how != How::Reveal)
+    else if (e.target == L"hop:settings" && how == Act::Open) {
+        Hide();
+        OpenSettings();
+        return;
+    } else {
+        if (how != Act::Reveal)
             app->usage.Record(app->query, e);
         AllowSetForegroundWindow(ASFW_ANY);
         std::thread([e = std::move(e), how] {
             bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE));
-            Launch(e, how);
+            Launch(e, how == Act::Admin ? How::Admin : how == Act::Reveal ? How::Reveal : How::Open);
             if (com)
                 CoUninitialize();
         }).detach();
@@ -148,13 +174,21 @@ LRESULT CALLBACK EditProc(HWND h, UINT m, WPARAM w, LPARAM l, UINT_PTR, DWORD_PT
         case VK_PRIOR: Select(std::max(app->selected - kVisible, 0)); return 0;
         case VK_RETURN:
             if (!(l & (1 << 30)))  // pas de lancements en rafale si la touche reste enfoncée
-                Activate(ctrl && shift ? How::Admin : ctrl ? How::Reveal : How::Open);
+                Activate(ctrl && shift ? Act::Admin : ctrl ? Act::Reveal : Act::Open);
             return 0;
         case VK_ESCAPE: Hide(); return 0;
+        case 'D':
+            if (ctrl && !(l & (1 << 30)))
+                Pin();
+            break;
+        case VK_OEM_COMMA:
+            if (ctrl)
+                Activate(Act::Settings);
+            break;
         }
     }
     if (m == WM_CHAR) {
-        if (w == VK_RETURN || w == VK_ESCAPE || w == VK_TAB || w == L'\n')
+        if (w == VK_RETURN || w == VK_ESCAPE || w == VK_TAB || w == L'\n' || w == 4 /* Ctrl+D */)
             return 0;
         if (w == 127) {  // Ctrl+Retour arrière
             DeletePreviousWord(h);
@@ -177,7 +211,7 @@ int RowAt(LPARAM l) {
     return row >= 0 && row < Shown() ? app->first + row : -1;
 }
 
-std::optional<How> ButtonAt(LPARAM l) {
+std::optional<Act> ButtonAt(LPARAM l) {
     float x = Dip(GET_X_LPARAM(l)), y = Dip(GET_Y_LPARAM(l));
     for (auto& b : app->buttons)
         if (x >= b.area.left && x < b.area.right && y >= b.area.top && y < b.area.bottom)
@@ -185,7 +219,7 @@ std::optional<How> ButtonAt(LPARAM l) {
     return {};
 }
 
-void SetHot(std::optional<How> hot) {
+void SetHot(std::optional<Act> hot) {
     if (app->hot != hot) {
         app->hot = hot;
         Redraw();
@@ -226,7 +260,7 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         return 0;
     }
     case kShow: Show(); return 0;
-    case kAdd: AddShortcutDialog(); return 0;
+    case kSettings: OpenSettings(); return 0;
     case kTray:
         if (l == WM_LBUTTONUP)
             Show();
@@ -236,6 +270,8 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
     case kScanned:
         if (w == 2) {
             app->scanning = false;
+            if (std::exchange(app->rescan, false))
+                Scan();
             Reindex();
         } else {
             app->scanPermille = std::min<int>(LOWORD(l), 1000);
@@ -245,6 +281,7 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         }
         if (IsWindowVisible(h))
             Redraw();
+        RefreshSettings(w != 0);
         return 0;
     case kCatalogReady:
         if (auto c = TakeCatalog()) {
@@ -252,13 +289,14 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
             app->indexed = GetTickCount64();
             if (IsWindowVisible(h))
                 UpdateResults();
+            RefreshSettings(true);
         }
         return 0;
     case kIconReady: {
         std::wstring path;
         std::vector<uint32_t> square;
         while (TakeIcon(path, square))
-            AddIcon(path, square);
+            AddIcon(path, square), AddSettingsIcon(path, square);
         Redraw();
         return 0;
     }
@@ -285,15 +323,15 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
             POINT p;
             GetCursorPos(&p);
             ScreenToClient(h, &p);
-            bool text = Dip(p.y) < kBar;
-            SetCursor(LoadCursorW(nullptr, text ? IDC_IBEAM : RowAt(MAKELPARAM(p.x, p.y)) >= 0 || ButtonAt(MAKELPARAM(p.x, p.y)) ? IDC_HAND : IDC_ARROW));
+            LPARAM at = MAKELPARAM(p.x, p.y);
+            SetCursor(LoadCursorW(nullptr, ButtonAt(at) ? IDC_HAND : Dip(p.y) < kBar ? IDC_IBEAM : RowAt(at) >= 0 ? IDC_HAND : IDC_ARROW));
             return TRUE;
         }
         break;
     case WM_MOUSEMOVE: MouseMove(l); return 0;
     case WM_MOUSELEAVE: SetHot({}); return 0;
     case WM_LBUTTONDOWN:
-        if (Dip(GET_Y_LPARAM(l)) < kBar) {
+        if (Dip(GET_Y_LPARAM(l)) < kBar && !ButtonAt(l)) {
             app->dragAnchor = TextIndexAt(Dip(GET_X_LPARAM(l)));
             SendMessageW(app->edit, EM_SETSEL, app->dragAnchor, app->dragAnchor);
             SetCapture(h);
@@ -311,7 +349,7 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
             Activate(*how);
         else if (int row = RowAt(l); row >= 0) {
             app->selected = row;
-            Activate(GetKeyState(VK_CONTROL) < 0 ? How::Reveal : How::Open);
+            Activate(GetKeyState(VK_CONTROL) < 0 ? Act::Reveal : Act::Open);
         }
         return 0;
     case WM_MOUSEWHEEL:
@@ -378,7 +416,7 @@ void Show() {
         Reindex();
 }
 
-int Run(bool show) {
+int Run(bool show, bool settings) {
     static App state;
     app = &state;
     if (!InitRender())
@@ -418,6 +456,8 @@ int Run(bool show) {
     Scan();
     if (show)
         Show();
+    if (settings)
+        OpenSettings();
 
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {

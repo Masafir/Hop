@@ -60,6 +60,7 @@ Source: "{#SourceRoot}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\Hop"; Filename: "{app}\Hop.exe"
+Name: "{userprograms}\Réglages de Hop"; Filename: "{app}\Hop.exe"; Parameters: "--settings"
 Name: "{userdesktop}\Hop"; Filename: "{app}\Hop.exe"; Tasks: desktopicon
 
 [Registry]
@@ -68,7 +69,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 ; À la désinstallation, l'entrée est retirée même si elle a été activée depuis Hop.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Hop"; Flags: uninsdeletevalue
 
-; Les raccourcis personnels (raccourcis.txt) sont gardés.
+; Les favoris (raccourcis.txt) et les réglages (reglages.txt) sont gardés.
 [UninstallDelete]
 Type: files; Name: "{localappdata}\Hop\programmes.txt"
 Type: files; Name: "{localappdata}\Hop\usage.tsv"

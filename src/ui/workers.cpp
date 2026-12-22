@@ -3,6 +3,7 @@
 #include <shlobj.h>
 
 #include <algorithm>
+#include <atomic>
 #include <condition_variable>
 #include <deque>
 #include <mutex>
@@ -28,6 +29,7 @@ std::deque<std::wstring> wanted;
 std::deque<std::pair<std::wstring, std::vector<uint32_t>>> ready;
 std::shared_ptr<const Catalog> fresh;
 bool indexing = false, again = false;
+std::atomic<bool> stopScan;
 
 std::vector<uint32_t> Extract(const std::wstring& path) {
     ComPtr<IShellItemImageFactory> factory;
@@ -137,13 +139,23 @@ void Scan() {
         return;
     app->scanPermille = 0;
     app->scanDrive = 0;
+    stopScan = false;
     std::thread([hwnd = app->hwnd] {
         SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
         ScanPrograms([hwnd](const ScanStep& s) {
             PostMessageW(hwnd, kScanned, s.saved, MAKELPARAM(static_cast<WORD>(s.done * 1000), s.drive));
+            return !stopScan;
         });
         PostMessageW(hwnd, kScanned, 2, 0);
     }).detach();
+}
+
+void Rescan() {
+    if (app->scanning) {
+        app->rescan = true;
+        stopScan = true;
+    } else
+        Scan();
 }
 
 }  // namespace hop::ui

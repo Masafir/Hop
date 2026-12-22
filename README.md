@@ -4,10 +4,10 @@
 <p align="center">Barre de recherche native pour Windows 11 : <code>Alt+Espace</code>, quelques lettres, <code>Entrée</code>.</p>
 
 <p align="center">
-  <a href="https://github.com/Masafir/Hop/releases/download/v1.0.0/Hop-1.0.0-Setup.exe"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Hop%201.0.0-2D68DC?style=for-the-badge&logo=windows11" alt="Télécharger Hop"></a>
+  <a href="https://github.com/Masafir/Hop/releases/download/v1.1.0/Hop-1.1.0-Setup.exe"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Hop%201.1.0-2D68DC?style=for-the-badge&logo=windows11" alt="Télécharger Hop"></a>
 </p>
 
-<p align="center"><img src="assets/captures/corbeille.jpg" width="820" alt="« corbeile » tapé avec une faute : la corbeille sort en premier"></p>
+<p align="center"><img src="assets/captures/recherche.jpg" width="820" alt="« gestionaire » tapé avec une faute : les bons résultats sortent quand même"></p>
 
 L'installateur ne demande pas les droits administrateur. Il n'est pas signé : Windows peut afficher un
 avertissement SmartScreen. Nouveautés : [CHANGELOG.md](CHANGELOG.md).
@@ -22,7 +22,7 @@ Le verre n'a pas de couleur à lui : il prend celles du fond, et passe en clair 
 | | |
 |---|---|
 | ![Boutons dossier et administrateur](assets/captures/emplacement.jpg)<br>**Ouvrir l'emplacement ou exécuter en administrateur** | ![Calcul](assets/captures/calcul.jpg)<br>**Calculer, `Entrée` copie le résultat** |
-| ![Paramètres Windows](assets/captures/parametres.jpg)<br>**Aller droit au bon paramètre Windows** | ![Verre clair](assets/captures/clair.jpg)<br>**Verre clair sur fond clair** |
+| ![Paramètres Windows](assets/captures/parametres.jpg)<br>**Aller droit au bon paramètre Windows** | ![Favoris](assets/captures/clair.jpg)<br>**Tes favoris dès l'ouverture, ici en verre clair** |
 
 ## Ce qu'elle trouve
 
@@ -47,26 +47,24 @@ les derniers joués en premier.
 | `Entrée` ou clic | lancer |
 | `Ctrl+Entrée` ou bouton dossier | ouvrir l'emplacement dans l'Explorateur |
 | `Ctrl+Maj+Entrée` ou bouton bouclier | exécuter en administrateur (`.exe`, `.bat`, `.cmd`) |
+| `Ctrl+D` ou étoile | ajouter aux favoris, ou retirer |
+| `Ctrl+,` ou roue dentée | ouvrir les réglages |
 | `Échap` | fermer |
 
 Le raccourci est ignoré pendant un jeu en plein écran exclusif.
 
-Clic droit sur l'icône près de l'horloge : raccourcis, historique, actualiser, lancer avec Windows, quitter.
+Clic droit sur l'icône près de l'horloge : ouvrir, réglages, actualiser, lancer avec Windows, quitter.
 
-## Raccourcis personnels
+## Réglages
 
-Hop n'en contient aucun au départ. « Ajouter un raccourci… » permet de choisir un fichier ;
-« Modifier mes raccourcis » ouvre la liste, une ligne par raccourci :
+Une fenêtre à part, ouverte par la roue dentée de la barre ou `Ctrl+,` :
 
-```
-notes = %USERPROFILE%\Documents\notes.txt
-calc = Calculatrice
-jeu: Mon jeu = C:\Dossier\MonJeu.exe
-```
+- **Favoris** : programme, fichier, dossier, adresse ou appli déjà trouvée, dans l'ordre voulu. Ils s'affichent dès
+  l'ouverture de la barre. Hop n'en contient aucun au départ.
+- **Disques** : ceux à parcourir, et les dossiers à ignorer
+- **Général** : lancer avec Windows, effacer l'historique
 
-La cible est un programme, un fichier, un dossier, un lien, ou le nom d'un élément déjà trouvé.
-Un raccourci remplace l'élément détecté qui porte le même nom. Après une modification à la main,
-choisir « Actualiser l'index ».
+<p align="center"><img src="assets/captures/reglages.jpg" width="720" alt="La fenêtre de réglages, page Favoris"></p>
 
 ## Parcours des disques
 
@@ -79,7 +77,8 @@ système et techniques (Windows, `node_modules`, fichiers temporaires…) sont i
 Dans `%LOCALAPPDATA%\Hop`, rien ne quitte le PC :
 
 - `usage.tsv` : historique des lancements et des recherches qui y ont mené (« Effacer l'historique » le supprime)
-- `raccourcis.txt` : tes raccourcis personnels
+- `raccourcis.txt` : tes favoris, un par ligne (`nom = cible`)
+- `reglages.txt` : disques et dossiers ignorés
 - `programmes.txt` : liste des programmes trouvés sur les disques
 
 Pour accorder le verre au fond, Hop relève à l'ouverture la couleur moyenne de l'écran sous la barre (16 × 12 cases,
@@ -96,6 +95,6 @@ Tests du moteur : `build\Release\HopTests.exe`. Recherche sans fenêtre : `dist\
 
 | Dossier | Rôle |
 |---|---|
-| `src/core` | inventaire, recherche, parcours des disques, historique ; sans interface |
-| `src/ui` | fenêtre, dessin, icône de notification, travaux en arrière-plan |
+| `src/core` | inventaire, recherche, parcours des disques, favoris, historique ; sans interface |
+| `src/ui` | barre, fenêtre de réglages, icône de notification, travaux en arrière-plan |
 | `tests` | tests du moteur sur un inventaire fictif |

@@ -25,7 +25,7 @@ inline constexpr int kVisible = 8, kIconPx = 48;
 
 // Messages internes. Aucun ne transporte de pointeur : les données passent par workers.cpp.
 inline constexpr UINT kCatalogReady = WM_APP + 1, kIconReady = WM_APP + 2, kShow = WM_APP + 3, kTray = WM_APP + 4,
-                      kAdd = WM_APP + 5, kScanned = WM_APP + 6;
+                      kScanned = WM_APP + 6, kSettings = WM_APP + 7;
 
 struct Theme {
     bool dark = true, glass = true;
@@ -33,9 +33,10 @@ struct Theme {
     uint32_t left = 0, right = 0;  // couleurs relevées derrière la barre, ravivées
 };
 
+enum class Act { Open, Reveal, Admin, Pin, Settings };
 struct Button {
     D2D1_RECT_F area;
-    How how;
+    Act how;
 };
 
 struct App {
@@ -58,9 +59,9 @@ struct App {
     int selected = 0, first = 0;
 
     std::vector<Button> buttons;  // zones cliquables du dernier dessin
-    std::optional<How> hot;       // action sous la souris
+    std::optional<Act> hot;       // action sous la souris
 
-    bool scanning = false;
+    bool scanning = false, rescan = false;  // `rescan` : à refaire dès que l'analyse en cours s'arrête
     int scanPermille = 0;
     wchar_t scanDrive = 0;
     ULONGLONG indexed = 0;
@@ -86,6 +87,9 @@ inline int Shown() {
 
 // render.cpp
 bool InitRender();
+ComPtr<IDWriteTextFormat> MakeFormat(const wchar_t* family, float size,
+                                     DWRITE_FONT_WEIGHT weight = DWRITE_FONT_WEIGHT_NORMAL, wchar_t delimiter = 0);
+ComPtr<ID2D1Bitmap> MakeBitmap(ID2D1RenderTarget* target, const std::vector<uint32_t>& square);
 void ApplyTheme(const RECT& behind);  // zone de l'écran que la barre va couvrir
 void Paint();
 void SetTargetDpi();
@@ -100,15 +104,22 @@ bool TakeIcon(std::wstring& path, std::vector<uint32_t>& square);
 void Reindex();
 std::shared_ptr<const Catalog> TakeCatalog();
 void Scan();
+void Rescan();  // arrête l'analyse en cours et repart avec les réglages actuels
 
 // tray.cpp
 void AddTray();
 void RemoveTray();
 void TrayMenu();
-void AddShortcutDialog();
+bool StartsWithWindows();
+void ToggleStartup();
+
+// settings_window.cpp
+void OpenSettings();
+void RefreshSettings(bool loaded);
+void AddSettingsIcon(const std::wstring& path, const std::vector<uint32_t>& square);
 
 // window.cpp
-int Run(bool show);
+int Run(bool show, bool settings);
 void Show();
 
 }  // namespace hop::ui

@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.1.0 — 22 décembre 2026
+
+- Fenêtre de réglages, séparée de la barre : favoris, disques, options. Elle s'ouvre par la roue dentée de la barre,
+  `Ctrl+,`, le menu de l'icône ou « Réglages de Hop » dans le menu Démarrer
+- Favoris : les ajouter, renommer, réordonner et retirer sans toucher à un fichier texte. Ils s'affichent dès
+  l'ouverture de la barre ; l'étoile d'un résultat (`Ctrl+D`) l'ajoute ou le retire
+- Les raccourcis personnels de la version 1.0.0 deviennent des favoris, sans rien refaire
+- Choix des disques à parcourir et des dossiers à ignorer ; l'analyse en cours repart avec les nouveaux réglages
+
 ## 1.0.0 — 22 décembre 2026
 
 Première version stable.

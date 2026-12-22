@@ -268,10 +268,13 @@ std::vector<Entry> Search(const Catalog& catalog, const Usage& usage, const std:
     bool games = q == L"jeu" || q == L"jeux";
     size_t limit = games ? 300 : 40;
     if (blank) {
-        for (auto& e : catalog)
-            if (auto t = usage.Last(e))
-                hits.push_back({static_cast<double>(t), &e});
+        // Favoris dans l'ordre choisi, puis derniers lancements.
         limit = 6;
+        for (auto& e : catalog)
+            if (e.favorite)
+                hits.push_back({1e12 - e.favorite, &e}), ++limit;
+            else if (auto t = usage.Last(e))
+                hits.push_back({static_cast<double>(t), &e});
     } else if (games) {
         for (auto& e : catalog)
             if (e.kind == Kind::Game)
@@ -280,7 +283,7 @@ std::vector<Entry> Search(const Catalog& catalog, const Usage& usage, const std:
         auto tokens = Words(q);
         for (auto& e : catalog)
             if (double s = Score(e, q, tokens); s > 0)
-                hits.push_back({s + usage.Boost(q, e), &e});
+                hits.push_back({s + usage.Boost(q, e) + (e.favorite ? 60 : 0), &e});
     }
     std::stable_sort(hits.begin(), hits.end(), [](auto& a, auto& b) {
         return a.first != b.first ? a.first > b.first : a.second->key < b.second->key;

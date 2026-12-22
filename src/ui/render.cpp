@@ -49,22 +49,6 @@ float CaretX(IDWriteTextLayout* l, UINT32 index) {
     return x;
 }
 
-ComPtr<IDWriteTextFormat> Format(const wchar_t* family, float size, DWRITE_FONT_WEIGHT weight = DWRITE_FONT_WEIGHT_NORMAL,
-                                 wchar_t delimiter = 0) {
-    ComPtr<IDWriteTextFormat> f;
-    if (FAILED(app->dwrite->CreateTextFormat(family, nullptr, weight, DWRITE_FONT_STYLE_NORMAL,
-                                             DWRITE_FONT_STRETCH_NORMAL, size, L"fr-fr", &f)))
-        return nullptr;
-    f->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-    f->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
-    // Avec un délimiteur, la coupure garde les deux derniers morceaux : « D:\Dossier…\bin\app.exe ».
-    DWRITE_TRIMMING trim{DWRITE_TRIMMING_GRANULARITY_CHARACTER, delimiter, delimiter ? 2u : 0u};
-    ComPtr<IDWriteInlineObject> dots;
-    app->dwrite->CreateEllipsisTrimmingSign(f.Get(), &dots);
-    f->SetTrimming(&trim, dots.Get());
-    return f;
-}
-
 const wchar_t* Label(const Entry& e, std::wstring& storage) {
     switch (e.kind) {
     case Kind::Game:
@@ -85,6 +69,7 @@ wchar_t Glyph(const Entry& e) {
     if (e.target == L"hop:sleep") return 0xE708;
     if (e.target == L"hop:lock") return 0xE72E;
     if (e.target == L"hop:empty") return 0xE74D;
+    if (e.target == L"hop:settings") return 0xE713;
     switch (e.kind) {
     case Kind::Game: return 0xE7FC;
     case Kind::Command: return 0xE756;
@@ -92,7 +77,7 @@ wchar_t Glyph(const Entry& e) {
     case Kind::File: return 0xE8A5;
     case Kind::Calc: return 0xE8EF;
     case Kind::Web: return 0xE774;
-    default: return 0xECAA;
+    default: return e.target.find(L"://") != e.target.npos ? 0xE774 : 0xECAA;
     }
 }
 
@@ -220,7 +205,8 @@ Backdrop Look(const RECT& area) {
     }
     if (bmp)
         DeleteObject(bmp);
-    DeleteDC(dc);
+    if (dc)
+        DeleteDC(dc);
     ReleaseDC(nullptr, screen);
     return out;
 }
@@ -258,13 +244,20 @@ bool EnsureTarget() {
 }
 
 float TextRight() {
-    return app->scanning ? kWidth - 176 : kWidth - 24;
+    return app->scanning ? kWidth - 212 : kWidth - 60;
 }
 
 void DrawInput() {
     auto& t = app->theme;
     constexpr wchar_t loupe = 0xE721;
     Text({&loupe, 1}, app->glyph.Get(), Rect(18, 0, 50, kBar), Accent(18, 50));
+
+    constexpr wchar_t gear = 0xE713;
+    auto box = Rect(kWidth - 50, kBar / 2 - 17, kWidth - 16, kBar / 2 + 17);
+    if (app->hot == Act::Settings)
+        app->target->FillRoundedRectangle(D2D1::RoundedRect(box, 9, 9), Brush(t.chip));
+    Text({&gear, 1}, app->smallGlyph.Get(), box, Brush(app->hot == Act::Settings ? t.ink : t.muted));
+    app->buttons.push_back({box, Act::Settings});
 
     float right = TextRight();
     app->target->PushAxisAlignedClip(Rect(kTextLeft - 1, 0, right, kBar), D2D1_ANTIALIAS_MODE_ALIASED);
@@ -295,14 +288,14 @@ void DrawInput() {
         if (app->scanDrive)
             label += std::wstring(L" ") + app->scanDrive + L": · " + std::to_wstring(app->scanPermille / 10) + L" %";
         app->hint->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
-        Text(label, app->hint.Get(), Rect(right, 0, kWidth - 24, kBar), Brush(t.muted));
+        Text(label, app->hint.Get(), Rect(right, 0, kWidth - 60, kBar), Brush(t.muted));
         app->hint->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
         app->target->FillRectangle(Rect(0, kBar - 2, kWidth * app->scanPermille / 1000.f, kBar), Accent(0, kWidth));
     }
 }
 
 // Bouton rond d'une ligne ; `right` est son bord droit, renvoie celui du suivant.
-float RowButton(float right, float y, wchar_t glyph, How how) {
+float RowButton(float right, float y, wchar_t glyph, Act how) {
     auto& t = app->theme;
     auto r = Rect(right - 32, y + kRow / 2 - 16, right, y + kRow / 2 + 16);
     bool hot = app->hot == how;
@@ -345,9 +338,11 @@ void DrawRow(const Entry& e, float y, bool on) {
     if (on) {
         right = left - 10;
         if (CanElevate(e))
-            right = RowButton(right, y, 0xE7EF, How::Admin);
+            right = RowButton(right, y, 0xE7EF, Act::Admin);
         if (!path.empty())
-            right = RowButton(right, y, 0xE838, How::Reveal);
+            right = RowButton(right, y, 0xE838, Act::Reveal);
+        if (e.kind != Kind::Calc && e.kind != Kind::Web)
+            right = RowButton(right, y, e.favorite ? 0xE735 : 0xE734, Act::Pin);
         right -= 8;
     }
     if (path.empty())
@@ -359,7 +354,7 @@ void DrawRow(const Entry& e, float y, bool on) {
 }
 
 // Une touche dessinée puis ce qu'elle fait ; `x` est le bord droit, renvoie le nouveau.
-float Hint(float x, float y, std::wstring_view keys, std::wstring_view label, How how) {
+float Hint(float x, float y, std::wstring_view keys, std::wstring_view label, Act how) {
     auto& t = app->theme;
     auto text = Layout(label, app->hint.Get(), kFooter), cap = Layout(keys, app->hint.Get(), 20);
     float right = x;
@@ -377,35 +372,63 @@ void DrawFooter(float y) {
     auto& t = app->theme;
     app->target->FillRectangle(Rect(0, y, kWidth, y + 1), Brush(t.line));
     size_t n = app->results.size();
-    std::wstring count = app->query.empty() ? L"Lancés récemment" : std::to_wstring(n) + (n > 1 ? L" résultats" : L" résultat");
-    if (app->hot == How::Reveal)
+    std::wstring count = app->query.empty() ? app->results[0].favorite ? L"Favoris et récents" : L"Lancés récemment" : std::to_wstring(n) + (n > 1 ? L" résultats" : L" résultat");
+    if (app->hot == Act::Reveal)
         count = L"Ouvrir l'emplacement du fichier";
-    else if (app->hot == How::Admin)
+    else if (app->hot == Act::Admin)
         count = L"Exécuter en administrateur";
-    Text(count, app->hint.Get(), Rect(22, y, 220, y + kFooter), Brush(t.muted));
     auto& e = app->results[app->selected];
+    if (app->hot == Act::Pin)
+        count = e.favorite ? L"Retirer des favoris (Ctrl+D)" : L"Ajouter aux favoris (Ctrl+D)";
+    Text(count, app->hint.Get(), Rect(22, y, 220, y + kFooter), Brush(t.muted));
     float x = kWidth - 20;
     if (CanElevate(e))
-        x = Hint(x, y, L"Ctrl Maj Entrée", L"Admin", How::Admin);
+        x = Hint(x, y, L"Ctrl Maj Entrée", L"Admin", Act::Admin);
     if (!PathOf(e).empty())
-        x = Hint(x, y, L"Ctrl Entrée", L"Emplacement", How::Reveal);
-    Hint(x, y, L"Entrée", e.kind == Kind::Calc ? L"Copier" : e.kind == Kind::Web ? L"Chercher" : L"Ouvrir", How::Open);
+        x = Hint(x, y, L"Ctrl Entrée", L"Emplacement", Act::Reveal);
+    Hint(x, y, L"Entrée", e.kind == Kind::Calc ? L"Copier" : e.kind == Kind::Web ? L"Chercher" : L"Ouvrir", Act::Open);
 }
 
 }  // namespace
+
+ComPtr<IDWriteTextFormat> MakeFormat(const wchar_t* family, float size, DWRITE_FONT_WEIGHT weight, wchar_t delimiter) {
+    ComPtr<IDWriteTextFormat> f;
+    if (FAILED(app->dwrite->CreateTextFormat(family, nullptr, weight, DWRITE_FONT_STYLE_NORMAL,
+                                             DWRITE_FONT_STRETCH_NORMAL, size, L"fr-fr", &f)))
+        return nullptr;
+    f->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    f->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+    // Avec un délimiteur, la coupure garde les deux derniers morceaux : « D:\Dossier…\bin\app.exe ».
+    DWRITE_TRIMMING trim{DWRITE_TRIMMING_GRANULARITY_CHARACTER, delimiter, delimiter ? 2u : 0u};
+    ComPtr<IDWriteInlineObject> dots;
+    app->dwrite->CreateEllipsisTrimmingSign(f.Get(), &dots);
+    f->SetTrimming(&trim, dots.Get());
+    return f;
+}
+
+ComPtr<ID2D1Bitmap> MakeBitmap(ID2D1RenderTarget* target, const std::vector<uint32_t>& square) {
+    UINT32 side = 1;
+    while (side * side < square.size())
+        ++side;
+    ComPtr<ID2D1Bitmap> bitmap;
+    target->CreateBitmap(
+        D2D1::SizeU(side, side), square.data(), side * 4,
+        D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)), &bitmap);
+    return bitmap;
+}
 
 bool InitRender() {
     if (FAILED(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, app->d2d.GetAddressOf())) ||
         FAILED(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
                                    reinterpret_cast<IUnknown**>(app->dwrite.GetAddressOf()))))
         return false;
-    app->input = Format(L"Segoe UI Variable Display", kTextSize);
-    app->name = Format(L"Segoe UI Variable Text", 15, DWRITE_FONT_WEIGHT_MEDIUM);
-    app->path = Format(L"Segoe UI Variable Text", 12, DWRITE_FONT_WEIGHT_NORMAL, L'\\');
-    app->chip = Format(L"Segoe UI Variable Small", 11.5f);
-    app->hint = Format(L"Segoe UI Variable Small", 12);
-    app->glyph = Format(L"Segoe Fluent Icons", 20);
-    app->smallGlyph = Format(L"Segoe Fluent Icons", 15);
+    app->input = MakeFormat(L"Segoe UI Variable Display", kTextSize);
+    app->name = MakeFormat(L"Segoe UI Variable Text", 15, DWRITE_FONT_WEIGHT_MEDIUM);
+    app->path = MakeFormat(L"Segoe UI Variable Text", 12, DWRITE_FONT_WEIGHT_NORMAL, L'\\');
+    app->chip = MakeFormat(L"Segoe UI Variable Small", 11.5f);
+    app->hint = MakeFormat(L"Segoe UI Variable Small", 12);
+    app->glyph = MakeFormat(L"Segoe Fluent Icons", 20);
+    app->smallGlyph = MakeFormat(L"Segoe Fluent Icons", 15);
     if (!app->smallGlyph || !app->input || !app->name || !app->path || !app->chip || !app->hint || !app->glyph)
         return false;
     app->glyph->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -475,15 +498,8 @@ int TextIndexAt(float x) {
 }
 
 void AddIcon(const std::wstring& path, const std::vector<uint32_t>& square) {
-    if (!EnsureTarget())
-        return;
-    UINT32 side = 1;
-    while (side * side < square.size())
-        ++side;
-    app->target->CreateBitmap(
-        D2D1::SizeU(side, side), square.data(), side * 4,
-        D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)),
-        app->icons[path].ReleaseAndGetAddressOf());
+    if (EnsureTarget())
+        app->icons[path] = MakeBitmap(app->target.Get(), square);
 }
 
 void Paint() {

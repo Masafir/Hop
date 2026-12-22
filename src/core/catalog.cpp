@@ -9,7 +9,6 @@
 
 #include <algorithm>
 #include <filesystem>
-#include <fstream>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -44,6 +43,7 @@ constexpr Fixed kCommands[] = {
     {L"Vidéos", L"shell:My Video", L"videos"},
     {L"Bureau", L"shell:Desktop", L"desktop"},
     {L"Dossier de démarrage", L"shell:Startup", L"startup"},
+    {L"Réglages de Hop", L"hop:settings", L"favoris raccourcis disques options paramètres"},
 };
 
 constexpr Fixed kSettings[] = {
@@ -368,41 +368,22 @@ void AddScanned(Builder& b) {
     }
 }
 
-std::wstring Trim(std::wstring_view s) {
-    size_t a = s.find_first_not_of(L" \t\r\"\uFEFF"), b = s.find_last_not_of(L" \t\r\"");
-    return a == s.npos ? std::wstring() : std::wstring(s.substr(a, b - a + 1));
-}
-
-// Raccourcis de l'utilisateur : « nom = cible » ou « jeu: nom = cible ».
-void AddUserShortcuts(Builder& b) {
-    std::wstring text = Widen(ReadFile(ShortcutFile()));
-    for (size_t i = 0; i < text.size();) {
-        size_t end = std::min(text.find(L'\n', i), text.size());
-        std::wstring line = Trim(std::wstring_view(text).substr(i, end - i));
-        i = end + 1;
-        size_t eq = line.find(L'=');
-        if (line.starts_with(L"#") || eq == line.npos)
-            continue;
-        std::wstring name = Trim(line.substr(0, eq)), target = Trim(line.substr(eq + 1));
-        bool game = Lower(name).starts_with(L"jeu:");
-        if (game)
-            name = Trim(name.substr(4));
-        if (name.empty() || target.empty())
-            continue;
+void AddFavorites(Builder& b) {
+    int rank = 0;
+    for (auto& f : LoadFavorites()) {
         Entry e;
-        if (const Entry* known = b.Find(target))
+        if (const Entry* known = b.Find(f.target))
             e = *known;  // la cible est le nom d'un élément déjà trouvé
         else {
-            wchar_t full[2048];
-            DWORD n = ExpandEnvironmentStringsW(target.c_str(), full, ARRAYSIZE(full));
-            e.target = n && n <= ARRAYSIZE(full) ? full : target;
-            e.source = L"Raccourci";
+            e.target = Expand(f.target);
+            e.source = L"Favori";
             if (e.target.find(L"://") == e.target.npos)
                 e.icon = e.target;
             b.targets.insert(Lower(e.target));
         }
-        e.name = name;
-        if (game && e.kind != Kind::Game)
+        e.name = f.name;
+        e.favorite = ++rank;
+        if (f.game && e.kind != Kind::Game)
             e.kind = Kind::Game, e.source.clear();
         b.Add(std::move(e), true);
     }
@@ -448,32 +429,6 @@ void Exit(UINT flags) {
 
 }  // namespace
 
-std::wstring ShortcutFile() {
-    auto file = DataFile(L"raccourcis.txt");
-    std::error_code ec;
-    if (!fs::exists(file, ec)) {
-        WriteFile(file,
-               "# Mes raccourcis Hop, un par ligne : nom = cible\r\n"
-               "# La cible peut être un programme, un fichier, un dossier, un lien,\r\n"
-               "# ou le nom d'une application que Hop trouve déjà.\r\n"
-               "# Commencer par « jeu: » pour le ranger parmi les jeux.\r\n"
-               "#\r\n"
-               "# Exemples (enlever le # pour les activer) :\r\n"
-               "# notes = %USERPROFILE%\\Documents\\notes.txt\r\n"
-               "# calc = Calculatrice\r\n"
-               "# jeu: Mon jeu = C:\\Dossier\\MonJeu.exe\r\n");
-    }
-    return file.wstring();
-}
-
-bool AppendShortcut(std::wstring name, const std::wstring& target) {
-    std::replace(name.begin(), name.end(), L'=', L' ');
-    std::wstring line = L"\r\n" + name + L" = " + target + L"\r\n";
-    std::ofstream out(fs::path(ShortcutFile()), std::ios::binary | std::ios::app);
-    out << Narrow(line);
-    return static_cast<bool>(out.flush());
-}
-
 std::shared_ptr<Catalog> BuildCatalog() {
     Builder b;
     AddFixed(b);
@@ -484,7 +439,7 @@ std::shared_ptr<Catalog> BuildCatalog() {
     AddStartMenuGames(b, FOLDERID_CommonPrograms);
     AddDesktop(b, FOLDERID_Desktop);
     AddDesktop(b, FOLDERID_PublicDesktop);
-    AddUserShortcuts(b);
+    AddFavorites(b);
     AddScanned(b);
     b.list->shrink_to_fit();
     return b.list;
