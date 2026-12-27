@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.2.0 — 28 décembre 2026
+
+- Recherche de mise à jour, dans Réglages > Général et dans le menu de l'icône. Hop demande la dernière version à GitHub,
+  vérifie le fichier téléchargé, l'installe si vous le voulez, puis se rouvre. Rien n'est envoyé ni vérifié sans un clic
+- Nouvelle icône
+
 ## 1.1.0 — 22 décembre 2026
 
 - Fenêtre de réglages, séparée de la barre : favoris, disques, options. Elle s'ouvre par la roue dentée de la barre,

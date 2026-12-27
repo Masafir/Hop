@@ -110,6 +110,7 @@ void Rescan();  // arrête l'analyse en cours et repart avec les réglages actue
 void AddTray();
 void RemoveTray();
 void TrayMenu();
+void SearchUpdate(HWND owner); // propose la nouvelle version, puis ferme Hop pour l'installer
 bool StartsWithWindows();
 void ToggleStartup();
 

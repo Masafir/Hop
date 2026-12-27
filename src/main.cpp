@@ -5,6 +5,7 @@
 #include "core/hop.h"
 #include "core/util.h"
 #include "ui/app.h"
+#include "ui/update.h"
 
 // Mode test : Hop.exe --query "corbeille" "p5r" écrit les résultats sur la sortie standard.
 static int Query(int argc, wchar_t** argv) {
@@ -55,5 +56,7 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int) {
         }
         return 0;
     }
-    return hop::ui::Run(!background && !settings, settings);
+    int code = hop::ui::Run(!background && !settings, settings);
+    update::LaunchInstaller();
+    return code;
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Hop VERSION 1.1.0 LANGUAGES CXX RC)
+project(Hop VERSION 1.2.0 LANGUAGES CXX RC)
 if(NOT WIN32 OR NOT MSVC)
   message(FATAL_ERROR "Windows et MSVC sont requis")
 endif()
@@ -14,6 +14,7 @@ add_executable(Hop WIN32
   src/ui/tray.cpp
   src/ui/workers.cpp
   src/ui/settings_window.cpp
+  src/ui/update.cpp
   "${CMAKE_CURRENT_BINARY_DIR}/generated/hop.rc"
   app.manifest
 )
@@ -30,4 +31,6 @@ foreach(t Hop HopTests)
   target_link_libraries(${t} PRIVATE d2d1 dwrite ole32 shell32 user32 gdi32
     dwmapi advapi32 shcore comctl32 normaliz uuid powrprof propsys)
 endforeach()
-target_link_options(Hop PRIVATE /MANIFEST:EMBED /MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/app.manifest)
+target_link_options(Hop PRIVATE /MANIFEST:EMBED /MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/app.manifest
+  /DELAYLOAD:winhttp.dll /DELAYLOAD:bcrypt.dll)
+target_link_libraries(Hop PRIVATE delayimp)

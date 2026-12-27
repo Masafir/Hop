@@ -22,7 +22,7 @@ constexpr uint32_t kBlue = 0x3B82F6, kTeal = 0x1FC7B6, kRed = 0xE5484D;
 
 enum class Page { Favorites, Disks, General };
 enum class Do { None, Go, Add, Edit, Remove, Up, Down, File, Folder, Game, Save, Cancel, Drive, Ignore, Restore, Rescan,
-                Startup, Forget };
+                Startup, Forget, Update };
 
 struct Hit {
     D2D1_RECT_F area{};
@@ -434,6 +434,11 @@ void DrawGeneral(Area& a) {
     float w = Measure(L"Effacer…", p->button.Get(), 1000).width + 32;
     Lines(a, a.left + 18, a.right - w - 26, L"Historique des lancements", L"Il sert à classer les résultats, et ne quitte pas ce PC");
     Button(a.right - 12 - w, a.y + 12, L"Effacer…", Do::Forget);
+    a.y += kCard + kGap;
+    Card(a);
+    w = Measure(L"Rechercher…", p->button.Get(), 1000).width + 32;
+    Lines(a, a.left + 18, a.right - w - 26, L"Mises à jour", L"Version " HOP_VERSION L". Hop ne va sur Internet que si vous cliquez ici");
+    Button(a.right - 12 - w, a.y + 12, L"Rechercher…", Do::Update);
     a.y += kCard;
 }
 
@@ -707,6 +712,7 @@ void Act(const Hit& h) {
         if (Confirm(L"Effacer l'historique des lancements ?\nHop oubliera l'ordre appris et les jeux lancés depuis la barre."))
             app->usage.Clear();
         break;
+    case Do::Update: SearchUpdate(p->hwnd); return;
     case Do::None: break;
     }
     Redraw();

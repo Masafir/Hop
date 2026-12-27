@@ -4,7 +4,7 @@
 <p align="center">A native search bar for Windows 11: <code>Alt+Space</code>, a few letters, <code>Enter</code>.</p>
 
 <p align="center">
-  <a href="https://github.com/Masafir/Hop/releases/download/v1.1.0/Hop-1.1.0-Setup.exe"><img src="https://img.shields.io/badge/Download-Hop%201.1.0-2D68DC?style=for-the-badge&logo=windows11" alt="Download Hop"></a>
+  <a href="https://github.com/Masafir/Hop/releases/download/v1.2.0/Hop-1.2.0-Setup.exe"><img src="https://img.shields.io/badge/Download-Hop%201.2.0-2D68DC?style=for-the-badge&logo=windows11" alt="Download Hop"></a>
 </p>
 
 <p align="center"><img src="assets/captures/recherche.jpg" width="820" alt="“gestionaire” typed with a typo: the right results still come up"></p>
@@ -15,8 +15,9 @@ warning. What's new: [CHANGELOG.md](CHANGELOG.md) (in French).
 **Hop's interface is in French for now**, and so are the names of its built-in commands and Windows settings:
 type `corbeille` for the Recycle Bin, for example.
 
-C++20, Win32, Direct2D/DirectWrite. No .NET, no Electron, no network access
-(unless you pick “Chercher sur le web”, search the web, which opens your browser).
+C++20, Win32, Direct2D/DirectWrite. No .NET, no Electron, no network access,
+unless you ask for it: “Chercher sur le web” (search the web) opens your browser, and “Rechercher une mise à jour”
+(check for updates) asks GitHub for the latest version, checks the download and installs it if you agree.
 
 ## Screenshots
 

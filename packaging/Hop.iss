@@ -3,7 +3,7 @@
   #define SourceRoot AddBackslash(SourcePath) + ".."
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.2.0"
 #endif
 #ifndef ExePath
   #define ExePath SourceRoot + "\dist\Hop.exe"
@@ -61,11 +61,11 @@ Source: "{#SourceRoot}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{userprograms}\Hop"; Filename: "{app}\Hop.exe"
 Name: "{userprograms}\Réglages de Hop"; Filename: "{app}\Hop.exe"; Parameters: "--settings"
-Name: "{userdesktop}\Hop"; Filename: "{app}\Hop.exe"; Tasks: desktopicon
+Name: "{userdesktop}\Hop"; Filename: "{app}\Hop.exe"; Tasks: desktopicon; Check: Fresh
 
 [Registry]
 ; Même valeur que l'option « Lancer avec Windows » de Hop : les deux restent synchronisées.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Hop"; ValueData: """{app}\Hop.exe"" --background"; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Hop"; ValueData: """{app}\Hop.exe"" --background"; Tasks: autostart; Check: Fresh
 ; À la désinstallation, l'entrée est retirée même si elle a été activée depuis Hop.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Hop"; Flags: uninsdeletevalue
 
@@ -77,3 +77,16 @@ Type: dirifempty; Name: "{localappdata}\Hop"
 
 [Run]
 Filename: "{app}\Hop.exe"; Description: "Lancer Hop"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Hop.exe"; Flags: nowait skipifnotsilent; Check: Updating
+
+[Code]
+// Mise à jour lancée depuis l'application : elle se rouvre ensuite, et les choix faits depuis (raccourci, démarrage) sont gardés.
+function Updating(): Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;
+
+function Fresh(): Boolean;
+begin
+  Result := not Updating();
+end;

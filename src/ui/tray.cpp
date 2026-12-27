@@ -3,6 +3,7 @@
 #include <shellapi.h>
 
 #include "ui/app.h"
+#include "ui/update.h"
 
 namespace hop::ui {
 namespace {
@@ -46,8 +47,15 @@ void RemoveTray() {
     Shell_NotifyIconW(NIM_DELETE, &n);
 }
 
+void SearchUpdate(HWND owner) {
+    if (update::Check(owner, {L"Hop", L"Hop", HOP_VERSION})) {
+        update::InstallOnExit();
+        DestroyWindow(app->hwnd);
+    }
+}
+
 void TrayMenu() {
-    enum { Open = 1, Settings, Refresh, Startup, Quit };
+    enum { Open = 1, Settings, Refresh, Startup, Update, Quit };
     HMENU menu = CreatePopupMenu();
     AppendMenuW(menu, 0, Open, app->hotkey.empty() ? L"Ouvrir" : (L"Ouvrir\t" + app->hotkey).c_str());
     AppendMenuW(menu, 0, Settings, L"Réglages…");
@@ -55,6 +63,7 @@ void TrayMenu() {
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, StartsWithWindows() ? MF_CHECKED : 0, Startup, L"Lancer avec Windows");
     AppendMenuW(menu, MF_GRAYED, 0, L"Hop " HOP_VERSION);
+    AppendMenuW(menu, 0, Update, L"Rechercher une mise à jour…");
     AppendMenuW(menu, 0, Quit, L"Quitter");
     SetMenuDefaultItem(menu, Open, FALSE);
     POINT p;
@@ -73,6 +82,7 @@ void TrayMenu() {
         ToggleStartup();
         RefreshSettings(false);
         break;
+    case Update: SearchUpdate(nullptr); break;
     case Quit: DestroyWindow(app->hwnd); break;
     }
 }
