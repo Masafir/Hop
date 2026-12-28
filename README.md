@@ -4,7 +4,7 @@
 <p align="center">A native search bar for Windows 11: <code>Alt+Space</code>, a few letters, <code>Enter</code>.</p>
 
 <p align="center">
-  <a href="https://github.com/Masafir/Hop/releases/download/v1.3.0/Hop-1.3.0-Setup.exe"><img src="https://img.shields.io/badge/Download-Hop%201.3.0-2D68DC?style=for-the-badge&logo=windows11" alt="Download Hop"></a>
+  <a href="https://github.com/Masafir/Hop/releases/download/v1.3.1/Hop-1.3.1-Setup.exe"><img src="https://img.shields.io/badge/Download-Hop%201.3.1-2D68DC?style=for-the-badge&logo=windows11" alt="Download Hop"></a>
 </p>
 
 <p align="center"><img src="assets/captures/recherche.jpg" width="820" alt="“gestionaire” typed with a typo: the right results still come up"></p>

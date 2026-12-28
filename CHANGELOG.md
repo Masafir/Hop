@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.3.1 — 28 décembre 2026
+
+- Icône au trait plus fin
+
 ## 1.3.0 — 28 décembre 2026
 
 - Hop prévient quand une nouvelle version existe : un point apparaît sur la roue dentée, et le bouton « Installer » est
