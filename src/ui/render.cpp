@@ -1,6 +1,7 @@
 // Dessin Direct2D, en rendu logiciel : aucune mémoire vidéo prise aux jeux. Windows floute ce qui est
 // derrière la fenêtre ; le voile, les couleurs ravivées et les reflets sont peints ici.
 #include "ui/app.h"
+#include "ui/update.h"
 
 #include <dwmapi.h>
 
@@ -257,6 +258,8 @@ void DrawInput() {
     if (app->hot == Act::Settings)
         app->target->FillRoundedRectangle(D2D1::RoundedRect(box, 9, 9), Brush(t.chip));
     Text({&gear, 1}, app->smallGlyph.Get(), box, Brush(app->hot == Act::Settings ? t.ink : t.muted));
+    if (!update::Available().empty())  // une nouvelle version attend dans les réglages
+        app->target->FillEllipse(D2D1::Ellipse({box.right - 8, box.top + 8}, 4, 4), Accent(box.right - 12, box.right - 4));
     app->buttons.push_back({box, Act::Settings});
 
     float right = TextRight();

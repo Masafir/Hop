@@ -3,7 +3,7 @@
   #define SourceRoot AddBackslash(SourcePath) + ".."
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.2.0"
+  #define AppVersion "1.3.0"
 #endif
 #ifndef ExePath
   #define ExePath SourceRoot + "\dist\Hop.exe"
@@ -64,6 +64,10 @@ Name: "{userprograms}\Réglages de Hop"; Filename: "{app}\Hop.exe"; Parameters: 
 Name: "{userdesktop}\Hop"; Filename: "{app}\Hop.exe"; Tasks: desktopicon; Check: Fresh
 
 [Registry]
+; Date de la dernière recherche de mise à jour, écrite par l'application.
+Root: HKCU; Subkey: "Software\Masafir"; Flags: dontcreatekey uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Masafir\Updates"; Flags: dontcreatekey uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Masafir\Updates\Hop"; Flags: dontcreatekey uninsdeletekey
 ; Même valeur que l'option « Lancer avec Windows » de Hop : les deux restent synchronisées.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Hop"; ValueData: """{app}\Hop.exe"" --background"; Tasks: autostart; Check: Fresh
 ; À la désinstallation, l'entrée est retirée même si elle a été activée depuis Hop.

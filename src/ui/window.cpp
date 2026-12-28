@@ -260,6 +260,10 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         return 0;
     }
     case kShow: Show(); return 0;
+    case kNewVersion:
+        Redraw();
+        RefreshSettings(false);
+        return 0;
     case kSettings: OpenSettings(); return 0;
     case kTray:
         if (l == WM_LBUTTONUP)
@@ -458,6 +462,7 @@ int Run(bool show, bool settings) {
         Show();
     if (settings)
         OpenSettings();
+    WatchUpdates();
 
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {

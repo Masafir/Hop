@@ -47,15 +47,29 @@ void RemoveTray() {
     Shell_NotifyIconW(NIM_DELETE, &n);
 }
 
+constexpr update::Product kProduct{L"Hop", L"Hop", HOP_VERSION};
+
+void WatchUpdates() {
+    update::Watch(app->hwnd, kNewVersion, kProduct);
+}
+
+bool DailyUpdates() {
+    return update::Daily(kProduct);
+}
+
+void ToggleDailyUpdates() {
+    update::SetDaily(kProduct, !update::Daily(kProduct));
+}
+
 void SearchUpdate(HWND owner) {
-    if (update::Check(owner, {L"Hop", L"Hop", HOP_VERSION})) {
+    if (update::Check(owner, kProduct)) {
         update::InstallOnExit();
         DestroyWindow(app->hwnd);
     }
 }
 
 void TrayMenu() {
-    enum { Open = 1, Settings, Refresh, Startup, Update, Quit };
+    enum { Open = 1, Settings, Refresh, Startup, Update, Daily, Quit };
     HMENU menu = CreatePopupMenu();
     AppendMenuW(menu, 0, Open, app->hotkey.empty() ? L"Ouvrir" : (L"Ouvrir\t" + app->hotkey).c_str());
     AppendMenuW(menu, 0, Settings, L"Réglages…");
@@ -63,7 +77,8 @@ void TrayMenu() {
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, StartsWithWindows() ? MF_CHECKED : 0, Startup, L"Lancer avec Windows");
     AppendMenuW(menu, MF_GRAYED, 0, L"Hop " HOP_VERSION);
-    AppendMenuW(menu, 0, Update, L"Rechercher une mise à jour…");
+    update::AddToMenu(menu, Update, Daily, kProduct);
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, 0, Quit, L"Quitter");
     SetMenuDefaultItem(menu, Open, FALSE);
     POINT p;
@@ -83,6 +98,7 @@ void TrayMenu() {
         RefreshSettings(false);
         break;
     case Update: SearchUpdate(nullptr); break;
+    case Daily: ToggleDailyUpdates(); break;
     case Quit: DestroyWindow(app->hwnd); break;
     }
 }

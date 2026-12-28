@@ -12,6 +12,7 @@
 
 #include "core/util.h"
 #include "ui/app.h"
+#include "ui/update.h"
 
 namespace hop::ui {
 namespace {
@@ -22,7 +23,7 @@ constexpr uint32_t kBlue = 0x3B82F6, kTeal = 0x1FC7B6, kRed = 0xE5484D;
 
 enum class Page { Favorites, Disks, General };
 enum class Do { None, Go, Add, Edit, Remove, Up, Down, File, Folder, Game, Save, Cancel, Drive, Ignore, Restore, Rescan,
-                Startup, Forget, Update };
+                Startup, Forget, Update, Daily };
 
 struct Hit {
     D2D1_RECT_F area{};
@@ -436,9 +437,16 @@ void DrawGeneral(Area& a) {
     Button(a.right - 12 - w, a.y + 12, L"Effacer…", Do::Forget);
     a.y += kCard + kGap;
     Card(a);
-    w = Measure(L"Rechercher…", p->button.Get(), 1000).width + 32;
-    Lines(a, a.left + 18, a.right - w - 26, L"Mises à jour", L"Version " HOP_VERSION L". Hop ne va sur Internet que si vous cliquez ici");
-    Button(a.right - 12 - w, a.y + 12, L"Rechercher…", Do::Update);
+    const std::wstring version = update::Available();
+    const wchar_t* label = version.empty() ? L"Rechercher…" : L"Installer…";
+    w = Measure(label, p->button.Get(), 1000).width + 32;
+    Lines(a, a.left + 18, a.right - w - 26, version.empty() ? L"Mises à jour" : L"Hop " + version + L" est disponible",
+          L"Vous avez la version " HOP_VERSION);
+    Button(a.right - 12 - w, a.y + 12, label, Do::Update, !version.empty());
+    a.y += kCard + kGap;
+    Card(a);
+    Lines(a, a.left + 18, a.right - 76, L"Vérifier une fois par jour", L"Hop demande la dernière version à GitHub, sans rien envoyer sur vous");
+    Toggle(a.right - 18, a.y + kCard / 2, DailyUpdates(), Do::Daily, 0);
     a.y += kCard;
 }
 
@@ -457,6 +465,8 @@ void DrawSide(float height) {
         else if (hot)
             Fill(r, 8, Brush(p->line));
         Glyph(kPages[i].glyph, p->glyphSmall.Get(), D2D1::RectF(r.left + 6, r.top, r.left + 38, r.bottom), p->ink);
+        if (i == 2 && !update::Available().empty())
+            p->rt->FillEllipse(D2D1::Ellipse({r.right - 16, (r.top + r.bottom) / 2}, 4, 4), Accent(r.right - 20, r.right - 12));
         Text(kPages[i].name, app->name.Get(), D2D1::RectF(r.left + 44, r.top, r.right, r.bottom), p->ink);
     }
     Text(L"Hop " HOP_VERSION, p->fine.Get(), D2D1::RectF(24, height - 40, kSide - 12, height - 16), p->muted);
@@ -713,6 +723,7 @@ void Act(const Hit& h) {
             app->usage.Clear();
         break;
     case Do::Update: SearchUpdate(p->hwnd); return;
+    case Do::Daily: ToggleDailyUpdates(); break;
     case Do::None: break;
     }
     Redraw();

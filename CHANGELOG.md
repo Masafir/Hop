@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.3.0 — 28 décembre 2026
+
+- Hop prévient quand une nouvelle version existe : un point apparaît sur la roue dentée, et le bouton « Installer » est
+  dans Réglages > Général. Il demande le numéro de la dernière version à GitHub une fois par jour, sans rien envoyer sur
+  vous ; cela se désactive dans les réglages ou le menu de l'icône
+
 ## 1.2.0 — 28 décembre 2026
 
 - Recherche de mise à jour, dans Réglages > Général et dans le menu de l'icône. Hop demande la dernière version à GitHub,

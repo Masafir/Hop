@@ -25,7 +25,7 @@ inline constexpr int kVisible = 8, kIconPx = 48;
 
 // Messages internes. Aucun ne transporte de pointeur : les données passent par workers.cpp.
 inline constexpr UINT kCatalogReady = WM_APP + 1, kIconReady = WM_APP + 2, kShow = WM_APP + 3, kTray = WM_APP + 4,
-                      kScanned = WM_APP + 6, kSettings = WM_APP + 7;
+                      kScanned = WM_APP + 6, kSettings = WM_APP + 7, kNewVersion = WM_APP + 8;
 
 struct Theme {
     bool dark = true, glass = true;
@@ -110,6 +110,9 @@ void Rescan();  // arrête l'analyse en cours et repart avec les réglages actue
 void AddTray();
 void RemoveTray();
 void TrayMenu();
+void WatchUpdates();
+bool DailyUpdates();
+void ToggleDailyUpdates();
 void SearchUpdate(HWND owner); // propose la nouvelle version, puis ferme Hop pour l'installer
 bool StartsWithWindows();
 void ToggleStartup();
